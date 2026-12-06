@@ -6,6 +6,7 @@
   --ctc-font-size: 24px;
   --ctc-emote-size: 24px;
   --ctc-emote-solo-size: 48px;
+  --ctc-gif-max-height: 150px;
   --ctc-avatar-size: 36px;
   --ctc-avatar-round: 50%;
   --ctc-show-avatar: inline;
@@ -126,6 +127,17 @@ html, body {
 
 .emote.solo {
   height: var(--ctc-emote-solo-size);
+}
+
+.chat-gif {
+  display: block;
+  max-height: var(--ctc-gif-max-height, 150px);
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  margin-top: 4px;
+  object-fit: contain;
 }
 
 .mention { font-weight: 600; }

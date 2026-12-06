@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.3.0](https://github.com/LevyArsOS/custom-twitch-chat/compare/v0.2.0...v0.3.0) - 2026-12-06
+
+### Added
+- **overlay:** render subscriber GIFs with schema options and simulator preview [#3] (884c599)
+
 ## [0.2.0] - 2026-11-21
 
 ### Added

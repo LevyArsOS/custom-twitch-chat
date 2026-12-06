@@ -52,6 +52,28 @@ export function parseEmoteTag(rawEmotes) {
   return emotes.sort((a, b) => a.start - b.start);
 }
 
+export function parseGifTag(rawGifs) {
+  if (!rawGifs) return [];
+  const gifs = [];
+  for (const entry of rawGifs.split(',')) {
+    const firstPipe = entry.indexOf('|');
+    if (firstPipe <= 0) continue;
+    const secondPipe = entry.indexOf('|', firstPipe + 1);
+    if (secondPipe <= firstPipe + 1) continue;
+    const range = entry.slice(0, firstPipe);
+    const id = entry.slice(firstPipe + 1, secondPipe);
+    const url = entry.slice(secondPipe + 1);
+    const dash = range.indexOf('-');
+    if (dash <= 0) continue;
+    const start = Number(range.slice(0, dash));
+    const end = Number(range.slice(dash + 1));
+    if (Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end >= start && id && url) {
+      gifs.push({ id, url, start, end });
+    }
+  }
+  return gifs.sort((a, b) => a.start - b.start);
+}
+
 export function parseIrcLine(rawLine) {
   if (typeof rawLine !== 'string') return null;
   const line = rawLine.replace(/\r?\n$/, '');
@@ -115,6 +137,7 @@ export function parseIrcLine(rawLine) {
     isAction,
     badges: parseBadgeTag(tags.badges),
     emotes: parseEmoteTag(tags.emotes),
+    gifs: parseGifTag(tags.gifs),
   };
 }
 

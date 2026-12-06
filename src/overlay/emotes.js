@@ -4,6 +4,17 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const EMOJI_RE = /(\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\u2600-\u27BF\u2B50\u2B55])/u;
 const MENTION_RE = /^@[a-zA-Z0-9_]{2,25}$/;
 
+export function isAllowedGifUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    return host === 'giphy.com' || host.endsWith('.giphy.com');
+  } catch {
+    return false;
+  }
+}
+
 const normalizeUrl = (url) => (url?.startsWith('//') ? `https:${url}` : url || '');
 
 export function codePointToTwemojiUrl(segment) {
@@ -131,7 +142,13 @@ function pushTextTokens(str, enableTwemoji, tokens) {
 }
 
 export function tokenizeMessage(text, twitchEmotes = [], thirdPartyMap = null, options = {}) {
-  const { emoteQuantity = 3, enableTwemoji = true, colorMentions = true } = options;
+  const {
+    emoteQuantity = 3,
+    enableTwemoji = true,
+    colorMentions = true,
+    twitchGifs = [],
+    showGifs = true,
+  } = options;
   const chars = Array.from(String(text || ''));
   const tokens = [];
   let totalWords = 0;
@@ -158,20 +175,52 @@ export function tokenizeMessage(text, twitchEmotes = [], thirdPartyMap = null, o
     }
   }
 
+  const spans = [];
+  for (const em of twitchEmotes || []) {
+    if (em && Number.isInteger(em.start) && Number.isInteger(em.end) && em.start >= 0 && em.end >= em.start && em.end < chars.length) {
+      spans.push({ kind: 'emote', id: em.id, start: em.start, end: em.end });
+    }
+  }
+  if (showGifs) {
+    for (const gif of twitchGifs || []) {
+      if (
+        gif &&
+        Number.isInteger(gif.start) &&
+        Number.isInteger(gif.end) &&
+        gif.start >= 0 &&
+        gif.end >= gif.start &&
+        gif.end < chars.length &&
+        isAllowedGifUrl(gif.url)
+      ) {
+        spans.push({ kind: 'gif', id: gif.id, url: gif.url, start: gif.start, end: gif.end });
+      }
+    }
+  }
+  spans.sort((a, b) => a.start - b.start || (a.kind === 'emote' ? -1 : 1));
+
   let cursor = 0;
-  for (const em of twitchEmotes) {
-    if (!em || em.start < cursor || em.end >= chars.length) continue;
-    if (em.start > cursor) processSpan(chars.slice(cursor, em.start).join(''));
-    const name = chars.slice(em.start, em.end + 1).join('');
-    totalWords += 1;
-    emoteWords += 1;
-    tokens.push({
-      type: 'emote',
-      name,
-      url: `${ENDPOINTS.TWITCH_EMOTE_CDN}/${em.id}/default/dark/2.0`,
-      urlHi: `${ENDPOINTS.TWITCH_EMOTE_CDN}/${em.id}/default/dark/3.0`,
-    });
-    cursor = em.end + 1;
+  for (const span of spans) {
+    if (span.start < cursor) continue;
+    if (span.start > cursor) processSpan(chars.slice(cursor, span.start).join(''));
+    const sliceText = chars.slice(span.start, span.end + 1).join('');
+    if (span.kind === 'emote') {
+      totalWords += 1;
+      emoteWords += 1;
+      tokens.push({
+        type: 'emote',
+        name: sliceText,
+        url: `${ENDPOINTS.TWITCH_EMOTE_CDN}/${span.id}/default/dark/2.0`,
+        urlHi: `${ENDPOINTS.TWITCH_EMOTE_CDN}/${span.id}/default/dark/3.0`,
+      });
+    } else {
+      tokens.push({
+        type: 'gif',
+        id: span.id,
+        url: span.url,
+        alt: sliceText,
+      });
+    }
+    cursor = span.end + 1;
   }
   if (cursor < chars.length) processSpan(chars.slice(cursor).join(''));
 
