@@ -63,6 +63,8 @@ export const SCHEMA_FIELDS = [
   toggle('enableBttv', 'emotes', 'yes'),
   toggle('enableFfz', 'emotes', 'yes'),
   toggle('enableTwemoji', 'emotes', 'yes'),
+  toggle('showGifs', 'emotes', 'yes'),
+  f('gifMaxHeight', 'number', 'emotes', 150, { min: 48, max: 320, showIf: { field: 'showGifs', equals: 'yes' } }),
 
   toggle('showSubs', 'events', 'yes'),
   f('subColor', 'color', 'events', 'rgba(255,159,28,1)', { showIf: { field: 'showSubs', equals: 'yes' } }),

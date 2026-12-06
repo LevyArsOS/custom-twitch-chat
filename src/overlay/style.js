@@ -42,6 +42,7 @@ export function applyOverlayStyles(doc, config) {
   root.setProperty('--ctc-font-size', `${config.fontSize}px`);
   root.setProperty('--ctc-emote-size', `${config.emoteSize}px`);
   root.setProperty('--ctc-emote-solo-size', `${config.emoteSoloSize}px`);
+  root.setProperty('--ctc-gif-max-height', `${config.gifMaxHeight ?? 150}px`);
   root.setProperty('--ctc-avatar-size', `${config.avatarSize}px`);
   root.setProperty('--ctc-avatar-round', `${config.avatarRound}%`);
   root.setProperty('--ctc-show-avatar', config.showAvatar);

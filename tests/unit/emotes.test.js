@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ENDPOINTS } from '../../src/shared/constants.js';
-import { createEmoteCatalog, tokenizeMessage, codePointToTwemojiUrl } from '../../src/overlay/emotes.js';
+import { createEmoteCatalog, tokenizeMessage, codePointToTwemojiUrl, isAllowedGifUrl } from '../../src/overlay/emotes.js';
 import { createUserDirectory, pickDefaultColor } from '../../src/overlay/users.js';
 import { createBadgeResolver } from '../../src/overlay/badges.js';
 
@@ -60,6 +60,52 @@ describe('emote catalog and tokenizer', () => {
     expect(solo.isSoloEmotes).toBe(true);
     const notSolo = tokenizeMessage('KEKW 🔥 😂', [], map, { emoteQuantity: 2 });
     expect(notSolo.isSoloEmotes).toBe(false);
+  });
+
+  it('validates GIPHY URLs and tokenizes Twitch GIF spans safely', () => {
+    expect(isAllowedGifUrl('https://media4.giphy.com/media/abc/giphy.gif?cid=1')).toBe(true);
+    expect(isAllowedGifUrl('https://giphy.com/gifs/abc')).toBe(true);
+    expect(isAllowedGifUrl('http://media4.giphy.com/media/abc/giphy.gif')).toBe(false);
+    expect(isAllowedGifUrl('https://evil.example/a.gif')).toBe(false);
+    expect(isAllowedGifUrl('javascript:alert(1)')).toBe(false);
+    expect(isAllowedGifUrl('not a url')).toBe(false);
+    expect(isAllowedGifUrl(null)).toBe(false);
+
+    const gifText = '[Christmas Love GIF by Apple Music]';
+    const gifSpan = {
+      id: 'abc123',
+      url: 'https://media4.giphy.com/media/abc123/giphy.gif',
+      start: 0,
+      end: gifText.length - 1,
+    };
+    const res = tokenizeMessage(gifText, [], null, { twitchGifs: [gifSpan], showGifs: true });
+    expect(res.tokens).toEqual([{ type: 'gif', id: 'abc123', url: gifSpan.url, alt: gifText }]);
+
+    const disabled = tokenizeMessage(gifText, [], null, { twitchGifs: [gifSpan], showGifs: false });
+    expect(disabled.tokens.some((t) => t.type === 'gif')).toBe(false);
+    expect(disabled.tokens.map((t) => t.text).join('')).toBe(gifText);
+
+    const untrusted = tokenizeMessage(gifText, [], null, {
+      twitchGifs: [{ id: 'bad', url: 'https://evil.example/x.gif', start: 0, end: gifText.length - 1 }],
+      showGifs: true,
+    });
+    expect(untrusted.tokens.some((t) => t.type === 'gif')).toBe(false);
+
+    const mixed = tokenizeMessage('😀 [Test GIF by Demo] Kappa', [{ id: '25', start: 21, end: 25 }], null, {
+      twitchGifs: [{ id: 'g1', url: 'https://media0.giphy.com/media/g1/giphy.gif', start: 2, end: 19 }],
+    });
+    expect(mixed.tokens.map((t) => t.type)).toEqual(['emoji', 'text', 'gif', 'text', 'emote']);
+
+    const overlapping = tokenizeMessage('Kappa [Overlap]', [{ id: '25', start: 0, end: 4 }], null, {
+      twitchGifs: [
+        { id: 'g2', url: 'https://media0.giphy.com/media/g2/giphy.gif', start: 2, end: 14 },
+        { id: 'g3', url: 'https://media0.giphy.com/media/g3/giphy.gif', start: 0, end: 99 },
+      ],
+    });
+    expect(overlapping.tokens.some((t) => t.type === 'gif')).toBe(false);
+
+    const nullLists = tokenizeMessage('plain', null, null, { twitchGifs: null });
+    expect(nullLists.tokens).toEqual([{ type: 'text', text: 'plain' }]);
   });
 });
 
