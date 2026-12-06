@@ -58,6 +58,15 @@ export function createRenderer({
           img.addEventListener('error', () => img.replaceWith(doc.createTextNode(tok.alt || '')));
         }
         frag.appendChild(img);
+      } else if (tok.type === 'gif') {
+        const img = doc.createElement('img');
+        img.className = 'chat-gif';
+        img.src = tok.url;
+        img.alt = tok.alt || '';
+        img.draggable = false;
+        img.loading = 'eager';
+        img.addEventListener('error', () => img.replaceWith(doc.createTextNode(tok.alt || '')));
+        frag.appendChild(img);
       } else if (tok.type === 'mention') {
         const span = doc.createElement('span');
         span.className = 'mention';

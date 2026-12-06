@@ -25,6 +25,11 @@ export function createSimulator({ onIrcMessage, onEventSub }) {
         `@badges=subscriber/12;color=#FF69B4;display-name=ViewerOne;emotes=25:0-4/25:6-10;id=${nextId()};subscriber=1;user-id=1002 :viewerone!viewerone@viewerone.example.com PRIVMSG #${channel} :Kappa Kappa`
       );
     },
+    testGif(channel = 'demo') {
+      return emitIrc(
+        `@badges=subscriber/12;color=#FF69B4;display-name=Tier2Sub;gifs=0-33|joSNxeswxuc74Juo8X|https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.gif;id=${nextId()};subscriber=1;user-id=1012 :tier2sub!tier2sub@tier2sub.example.com PRIVMSG #${channel} :[Y A Y Yes GIF by Djemilah Birnie]`
+      );
+    },
     testSub(channel = 'demo') {
       return emitIrc(
         `@badges=subscriber/1;color=#FF9F1C;display-name=NewSub;id=${nextId()};msg-id=resub;msg-param-cumulative-months=6;user-id=1003 :tmi.twitch.tv USERNOTICE #${channel} :Happy to be here!`

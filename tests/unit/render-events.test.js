@@ -198,4 +198,27 @@ describe('style, renderer, events, and simulator', () => {
     expect(container.querySelectorAll('.highlighted')).toHaveLength(1);
     expect(container.querySelectorAll('.first-badge')).toHaveLength(1);
   });
+
+  it('renders Tier 2+ subscriber GIFs from IRC gifs tag and simulator, and falls back on error or when disabled', async () => {
+    const { container, config, router, simulator } = makeHarness({ gifMaxHeight: 180 });
+    applyOverlayStyles(document, config);
+    expect(document.documentElement.style.getPropertyValue('--ctc-gif-max-height')).toBe('180px');
+
+    await simulator.testGif('demo');
+    const gifImg = container.querySelector('img.chat-gif');
+    expect(gifImg).not.toBeNull();
+    expect(gifImg.src).toBe('https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.gif');
+    expect(gifImg.alt).toBe('[Y A Y Yes GIF by Djemilah Birnie]');
+
+    gifImg.dispatchEvent(new Event('error'));
+    expect(container.querySelector('img.chat-gif')).toBeNull();
+    expect(container.textContent).toContain('[Y A Y Yes GIF by Djemilah Birnie]');
+
+    router.setConfig({ ...getDefaultConfig(), showGifs: 'no' });
+    await simulator.testGif('demo');
+    expect(container.querySelector('img.chat-gif')).toBeNull();
+
+    applyOverlayStyles(document, { ...config, gifMaxHeight: undefined });
+    expect(document.documentElement.style.getPropertyValue('--ctc-gif-max-height')).toBe('150px');
+  });
 });

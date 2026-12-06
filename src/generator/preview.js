@@ -3,6 +3,7 @@ import { t } from '../i18n/index.js';
 const SIM_ACTIONS = [
   ['simMessage', 'testMessage'],
   ['simSolo', 'testSolo'],
+  ['simGif', 'testGif'],
   ['simSub', 'testSub'],
   ['simGift', 'testGift'],
   ['simCheer', 'testCheer'],
