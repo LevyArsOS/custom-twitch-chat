@@ -3,6 +3,7 @@ import {
   unescapeIrcTagValue,
   parseBadgeTag,
   parseEmoteTag,
+  parseGifTag,
   parseIrcLine,
   parseIrcFrame,
 } from '../../src/overlay/irc-parser.js';
@@ -23,6 +24,28 @@ describe('irc-parser', () => {
       { id: '25', start: 0, end: 4 },
       { id: '25', start: 10, end: 14 },
       { id: '1902', start: 16, end: 20 },
+    ]);
+    expect(parseGifTag('')).toEqual([]);
+    expect(
+      parseGifTag(
+        '0-33|joSNxeswxuc74Juo8X|https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.gif?cid=1,bad,0-1|onlyonepipe,nodash|id|url,1-0|x|y,5-2|x|y,0-1||u'
+      )
+    ).toEqual([
+      {
+        id: 'joSNxeswxuc74Juo8X',
+        url: 'https://media4.giphy.com/media/joSNxeswxuc74Juo8X/giphy.gif?cid=1',
+        start: 0,
+        end: 33,
+      },
+    ]);
+  });
+
+  it('parses PRIVMSG with Twitch gifs tag', () => {
+    const gifMsg = parseIrcLine(
+      '@badges=subscriber/12;gifs=0-35|abc123|https://media2.giphy.com/media/abc123/giphy.gif :sub!sub@sub.example.com PRIVMSG #demo :[Christmas Love GIF by Apple Music]'
+    );
+    expect(gifMsg.gifs).toEqual([
+      { id: 'abc123', url: 'https://media2.giphy.com/media/abc123/giphy.gif', start: 0, end: 35 },
     ]);
   });
 

@@ -32,10 +32,12 @@ export function createEventRouter({
   }
   refreshEmoteMap();
 
-  const tokenize = (text, emotes) => tokenizeMessage(text, emotes, thirdPartyMap, {
+  const tokenize = (text, emotes, gifs = []) => tokenizeMessage(text, emotes, thirdPartyMap, {
     emoteQuantity: cfg.emoteQuantity,
     enableTwemoji: cfg.enableTwemoji === 'yes',
     colorMentions: cfg.colorMentions === 'yes',
+    twitchGifs: gifs,
+    showGifs: cfg.showGifs !== 'no',
   });
 
   async function renderFromIrc(msg, overrides = {}) {
@@ -86,7 +88,7 @@ export function createEventRouter({
     }
     if (type === 'announcement') {
       if (cfg.showAnnouncements !== 'yes') return;
-      const tok = tokenize(msg.text, msg.emotes);
+      const tok = tokenize(msg.text, msg.emotes, msg.gifs);
       await renderFromIrc(msg, {
         tokens: tok.tokens,
         isSoloEmotes: tok.isSoloEmotes,
@@ -130,7 +132,7 @@ export function createEventRouter({
     if (ignored.has(login)) return;
     if (blocked.some((word) => msg.text.toLowerCase().includes(word))) return;
 
-    const tok = tokenize(msg.text, msg.emotes);
+    const tok = tokenize(msg.text, msg.emotes, msg.gifs);
     const bits = Number(msg.tags.bits || 0);
     if (bits > 0) {
       if (cfg.showCheers !== 'yes') return;
