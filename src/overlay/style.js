@@ -8,6 +8,26 @@ function safeCssUrl(value) {
   return 'none';
 }
 
+export function toTintRgba(color, alpha = 0.16) {
+  const s = String(color || '').trim();
+  if (!s) return 'transparent';
+  const hex6 = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(s);
+  if (hex6) {
+    const n = parseInt(hex6[1], 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  }
+  const hex3 = /^#([0-9a-f]{3})$/i.exec(s);
+  if (hex3) {
+    const [r, g, b] = hex3[1].split('').map((c) => parseInt(c + c, 16));
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)$/i.exec(s);
+  if (rgb) {
+    return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${alpha})`;
+  }
+  return 'transparent';
+}
+
 function setBoxVars(style, prefix, cfgPrefix, config) {
   style.setProperty(`${prefix}-bg-color`, config[`${cfgPrefix}BackgroundColor`]);
   style.setProperty(`${prefix}-bg-image`, safeCssUrl(config[`${cfgPrefix}BackgroundImage`]));
@@ -62,6 +82,16 @@ export function applyOverlayStyles(doc, config) {
   root.setProperty('--ctc-follow-color', config.followColor);
   root.setProperty('--ctc-highlight-color', config.highlightColor);
   root.setProperty('--ctc-first-color', config.firstMsgColor);
+  const roleDefs = [
+    ['vip', config.showVipHighlight, config.vipColor || 'rgba(224,5,185,1)'],
+    ['mod', config.showModHighlight, config.modColor || 'rgba(0,173,3,1)'],
+    ['broadcaster', config.showBroadcasterHighlight, config.broadcasterColor || 'rgba(233,25,22,1)'],
+  ];
+  for (const [role, enabled, color] of roleDefs) {
+    doc.documentElement.dataset[`hl${role[0].toUpperCase()}${role.slice(1)}`] = enabled === 'no' ? 'no' : 'yes';
+    root.setProperty(`--ctc-${role}-color`, color);
+    root.setProperty(`--ctc-${role}-bg`, toTintRgba(color, 0.16));
+  }
 
   ensureLink(
     doc,

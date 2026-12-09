@@ -17,6 +17,7 @@ export function extractRoles(tags, badges) {
     if (b.type === 'subscriber' || b.type === 'founder') roles.add('role-sub');
   }
   if (tags.mod === '1') roles.add('role-mod');
+  if (tags.vip === '1') roles.add('role-vip');
   if (tags.subscriber === '1') roles.add('role-sub');
   return [...roles];
 }

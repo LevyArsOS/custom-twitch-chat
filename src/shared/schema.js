@@ -83,6 +83,12 @@ export const SCHEMA_FIELDS = [
   f('highlightColor', 'color', 'events', 'rgba(117,94,188,0.35)', { showIf: { field: 'showHighlights', equals: 'yes' } }),
   toggle('showFirstMsg', 'events', 'yes'),
   f('firstMsgColor', 'color', 'events', 'rgba(145,71,255,0.45)', { showIf: { field: 'showFirstMsg', equals: 'yes' } }),
+  toggle('showVipHighlight', 'events', 'yes'),
+  f('vipColor', 'color', 'events', 'rgba(224,5,185,1)', { showIf: { field: 'showVipHighlight', equals: 'yes' } }),
+  toggle('showModHighlight', 'events', 'yes'),
+  f('modColor', 'color', 'events', 'rgba(0,173,3,1)', { showIf: { field: 'showModHighlight', equals: 'yes' } }),
+  toggle('showBroadcasterHighlight', 'events', 'yes'),
+  f('broadcasterColor', 'color', 'events', 'rgba(233,25,22,1)', { showIf: { field: 'showBroadcasterHighlight', equals: 'yes' } }),
 
   toggle('authEnabled', 'oauth', 'no'),
   toggle('authPoints', 'oauth', 'no', { showIf: { field: 'authEnabled', equals: 'yes' } }),

@@ -82,6 +82,11 @@ export function createSimulator({ onIrcMessage, onEventSub }) {
         `@badges=;color=#00D26A;display-name=FirstChatter;first-msg=1;id=${nextId()};user-id=1011 :firstchatter!firstchatter@firstchatter.example.com PRIVMSG #${channel} :Hello! First time chatting here!`
       );
     },
+    testVip(channel = 'demo') {
+      return emitIrc(
+        `@badges=vip/1;color=#E005B9;display-name=VipViewer;vip=1;id=${nextId()};user-id=1013 :vipviewer!vipviewer@vipviewer.example.com PRIVMSG #${channel} :VIP hype in chat!`
+      );
+    },
     testDelete(channel = 'demo') {
       return emitIrc(`@target-msg-id=sim-${seq} :tmi.twitch.tv CLEARMSG #${channel} :deleted`);
     },

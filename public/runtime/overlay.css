@@ -145,6 +145,18 @@ html, body {
 .reply-context { font-size: 0.78em; opacity: 0.85; margin-bottom: 4px; }
 .first-badge { font-size: 0.7em; opacity: 0.9; margin-right: 6px; padding: 1px 6px; border-radius: 4px; background: var(--ctc-first-color, rgba(145, 71, 255, 0.45)); }
 
+:root[data-hl-vip="yes"] .message-row.role-vip {
+  background: linear-gradient(90deg, var(--ctc-vip-bg, rgba(224, 5, 185, 0.16)), var(--ctc-msg-bg-color, transparent));
+  border-left: 4px solid var(--ctc-vip-color, rgba(224, 5, 185, 1));
+}
+:root[data-hl-mod="yes"] .message-row.role-mod {
+  background: linear-gradient(90deg, var(--ctc-mod-bg, rgba(0, 173, 3, 0.16)), var(--ctc-msg-bg-color, transparent));
+  border-left: 4px solid var(--ctc-mod-color, rgba(0, 173, 3, 1));
+}
+:root[data-hl-broadcaster="yes"] .message-row.role-broadcaster {
+  background: linear-gradient(90deg, var(--ctc-broadcaster-bg, rgba(233, 25, 22, 0.16)), var(--ctc-msg-bg-color, transparent));
+  border-left: 4px solid var(--ctc-broadcaster-color, rgba(233, 25, 22, 1));
+}
 .message-row.streak {
   background: linear-gradient(90deg, rgba(145, 71, 255, 0.25), var(--ctc-msg-bg-color, transparent));
   border-left: 4px solid var(--ctc-streak-color, #9147ff);
