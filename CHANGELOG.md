@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.4.0](https://github.com/LevyArsOS/custom-twitch-chat/compare/v0.3.0...v0.4.0) - 2026-12-09
+
+### Added
+- **overlay:** add configurable highlights for VIP, Mod, and Broadcaster roles [#8] (46d87d6)
+
 ## [0.3.0](https://github.com/LevyArsOS/custom-twitch-chat/compare/v0.2.0...v0.3.0) - 2026-12-06
 
 ### Added

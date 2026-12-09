@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { getDefaultConfig } from '../../src/shared/config.js';
-import { applyOverlayStyles } from '../../src/overlay/style.js';
+import { applyOverlayStyles, toTintRgba } from '../../src/overlay/style.js';
+import { extractRoles } from '../../src/overlay/events-format.js';
 import { createRenderer } from '../../src/overlay/render.js';
 import { createEventRouter } from '../../src/overlay/events.js';
 import { createSimulator } from '../../src/overlay/simulator.js';
@@ -220,5 +221,43 @@ describe('style, renderer, events, and simulator', () => {
 
     applyOverlayStyles(document, { ...config, gifMaxHeight: undefined });
     expect(document.documentElement.style.getPropertyValue('--ctc-gif-max-height')).toBe('150px');
+  });
+
+  it('applies VIP, Moderator, and Broadcaster role highlights, tint colors, and simulator testVip', async () => {
+    expect(extractRoles({ vip: '1' }, [])).toEqual(['role-vip']);
+    expect(extractRoles({}, [{ type: 'vip', version: '1' }])).toEqual(['role-vip']);
+    expect(toTintRgba('#E005B9')).toBe('rgba(224, 5, 185, 0.16)');
+    expect(toTintRgba('#f0f')).toBe('rgba(255, 0, 255, 0.16)');
+    expect(toTintRgba('rgb(10, 20, 30)')).toBe('rgba(10, 20, 30, 0.16)');
+    expect(toTintRgba('rgba(1, 2, 3, 0.9)')).toBe('rgba(1, 2, 3, 0.16)');
+    expect(toTintRgba('')).toBe('transparent');
+    expect(toTintRgba('not-a-color')).toBe('transparent');
+
+    const { container, config, simulator } = makeHarness({
+      vipColor: '#E005B9',
+      modColor: 'rgb(0, 173, 3)',
+      broadcasterColor: 'rgba(233, 25, 22, 1)',
+      showModHighlight: 'no',
+    });
+    applyOverlayStyles(document, config);
+    expect(document.documentElement.dataset.hlVip).toBe('yes');
+    expect(document.documentElement.dataset.hlMod).toBe('no');
+    expect(document.documentElement.dataset.hlBroadcaster).toBe('yes');
+    expect(document.documentElement.style.getPropertyValue('--ctc-vip-bg')).toBe('rgba(224, 5, 185, 0.16)');
+    expect(document.documentElement.style.getPropertyValue('--ctc-mod-bg')).toBe('rgba(0, 173, 3, 0.16)');
+
+    await simulator.testVip('demo');
+    expect(container.querySelector('.message-row.role-vip')).not.toBeNull();
+
+    applyOverlayStyles(document, {
+      ...config,
+      vipColor: '',
+      modColor: '',
+      broadcasterColor: '',
+      showVipHighlight: 'no',
+      showBroadcasterHighlight: 'no',
+    });
+    expect(document.documentElement.dataset.hlVip).toBe('no');
+    expect(document.documentElement.dataset.hlBroadcaster).toBe('no');
   });
 });

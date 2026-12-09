@@ -13,6 +13,7 @@ const SIM_ACTIONS = [
   ['simFollow', 'testFollow'],
   ['simHighlight', 'testHighlight'],
   ['simFirstMsg', 'testFirstMsg'],
+  ['simVip', 'testVip'],
   ['simDelete', 'testDelete'],
   ['simClear', 'testClear'],
 ];
